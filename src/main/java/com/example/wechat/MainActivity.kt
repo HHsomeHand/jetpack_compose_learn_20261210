@@ -31,11 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode.Companion.Screen
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
@@ -63,10 +60,6 @@ import java.util.Calendar
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
-
-@OptIn(ExperimentalMaterial3Api::class)
-val LocalScrollBehavior = compositionLocalOf<TopAppBarScrollBehavior> { error("No user provided") }
-
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,16 +73,19 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize().nestedScroll(
                         scrollBehavior.nestedScrollConnection
-                        )
-                    )
-                { innerPadding ->
-                    CompositionLocalProvider(LocalScrollBehavior provides scrollBehavior) {
-                        Box(
-                            modifier = Modifier
-                                .padding(innerPadding)
-                        ) {
-                            MainPage()
-                        }
+                        ),
+                    topBar = {
+                        LargeTopAppBar(title = {
+                            Text("hello world")
+                        }, scrollBehavior = scrollBehavior)
+                    }
+                    ) { innerPadding ->
+
+                    Box(
+                        modifier = Modifier
+                            .padding(innerPadding)
+                    ) {
+                        MainPage()
                     }
                 }
             }
@@ -106,10 +102,6 @@ fun MainPage() {
 @Composable
 fun AppBarTest() {
     Column {
-        LargeTopAppBar(title = {
-            Text("hello world")
-        }, scrollBehavior = LocalScrollBehavior.current)
-
         LazyColumn {
             items(99) {
                 Text("hello world")
