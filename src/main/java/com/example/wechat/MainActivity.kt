@@ -1,0 +1,323 @@
+package com.example.wechat
+
+import android.R
+import android.os.Bundle
+import android.util.Log.v
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode.Companion.Screen
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.example.wechat.ui.theme.WeChatTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Calendar
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+val LocalScrollBehavior = compositionLocalOf<TopAppBarScrollBehavior> { error("No user provided") }
+
+class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3Api::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        setContent {
+            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
+            WeChatTheme {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize().nestedScroll(
+                        scrollBehavior.nestedScrollConnection
+                        )
+                    )
+                { innerPadding ->
+                    CompositionLocalProvider(LocalScrollBehavior provides scrollBehavior) {
+                        Box(
+                            modifier = Modifier
+                                .padding(innerPadding)
+                        ) {
+                            MainPage()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MainPage() {
+    AppBarTest()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppBarTest() {
+    Column {
+        LargeTopAppBar(title = {
+            Text("hello world")
+        }, scrollBehavior = LocalScrollBehavior.current)
+
+        LazyColumn {
+            items(99) {
+                Text("hello world")
+            }
+        }
+    }
+}
+
+@Composable
+fun DragTest() {
+    var offsetX by remember { mutableStateOf(0f) }
+
+    Text("Hello!", modifier = Modifier
+        .offset { IntOffset(offsetX.roundToInt(), 0) }
+        .draggable(
+            state = rememberDraggableState {
+                offsetX += it
+            },
+            orientation = Orientation.Horizontal
+        )
+    )
+}
+
+@Composable
+fun ExpandAnimTest() {
+    var isExpand by remember { mutableStateOf(false) }
+    var lastExpandState by remember { mutableStateOf(false) }
+    val heightAnim = remember { Animatable(0, Int.VectorConverter) }
+    val scope = rememberCoroutineScope()
+    val expandHeight = with(LocalDensity.current) { remember { 200.dp.roundToPx() } }
+
+    Column {
+        Text("hello world", modifier = Modifier.layout({ measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+
+            if (heightAnim.value == 0) {
+                scope.launch {
+                    heightAnim.snapTo(placeable.height)
+                }
+            }
+
+            if (isExpand != lastExpandState) {
+                lastExpandState = isExpand
+
+                scope.launch {
+                    heightAnim.animateTo(if (isExpand) expandHeight else placeable.height)
+                }
+            }
+
+            layout(placeable.width,heightAnim.value) {
+                placeable.placeRelative(0, 0)
+            }
+        }).clickable {isExpand = !isExpand})
+
+        Text("hello hell")
+    }
+}
+
+@Composable
+fun TwoMeasureTest() {
+    Column {
+        Text("hello world", modifier = Modifier.layout({measurable, constraints ->
+            measurable.measure(constraints)
+            measurable.measure(constraints)
+            measurable.measure(constraints)
+            measurable.measure(constraints)
+            val a = measurable.measure(constraints)
+
+            val placeable = measurable.measure(Constraints.fixed(a.width, a.height*2))
+
+            layout(placeable.width,placeable.height) {
+                placeable.placeRelative(0, 0)
+            }
+        }))
+
+        Text("hello hell")
+    }
+}
+
+@Composable
+fun SideEffectTest01() {
+    var cnt = 0
+    val names = arrayOf("hzx", "hcl", "wife")
+
+    // 这里不可以用 Column，因为 Column 是 inline fn，Button 不是
+    Button (onClick = {}) {
+        var flag by remember { mutableStateOf(false) }
+
+        Button(onClick = {flag = !flag}) {
+            Text("click me")
+        }
+
+        for (name in names) {
+            cnt++
+        }
+
+        Text(if(flag) {"on"} else {"off"} + "一共 $cnt 个元素")
+    }
+}
+
+@Composable
+fun SideEffectTest02() {
+    var cnt = 0
+    val names = arrayOf("hzx", "hcl", "wife")
+    var str = ""
+
+    // 这里不可以用 Column，因为 Column 是 inline fn，Button 不是
+    Button (onClick = {}) {
+        var flag by remember { mutableStateOf(false) }
+
+        Button(onClick = {flag = !flag}) {
+            Text("click me")
+        }
+
+
+        // side effect 会延后执行，等 compose + layout(measure + layout) + repaint 结束后才执行
+        SideEffect {
+            for (name in names) {
+                str += name
+
+                cnt++
+            }
+        }
+
+        Text(if(flag) {"on"} else {"off"} + str + "一共 $cnt 个元素")
+    }
+}
+
+@Composable
+fun AnimTest01() {
+    var big by remember { mutableStateOf(false) }
+
+    val size by animateDpAsState(if(big) {96.dp} else {48.dp})
+
+    Box(
+        modifier = Modifier
+            .background(Color.Cyan)
+            .clickable(onClick = {big = !big})
+            .size(size)
+    )
+}
+
+@Composable
+fun AnimTest02() {
+    var flag by remember { mutableStateOf(false) }
+
+    var v = "str"
+
+
+    Button(onClick = {
+        flag = !flag
+        v += "str"
+        println("corn_corn_corn $v")
+    }) {
+        Text(text =  if(flag) {"hello"} else {"goodbye"} + "corn_corn_corn $v")
+    }
+}
+
+@Composable
+fun AnimTest03() {
+    var isBig by remember { mutableStateOf(false) }
+
+    val size = remember(isBig) {
+        if(isBig) {96.dp} else {48.dp}
+    }
+
+    val anim = remember { Animatable(48.dp, Dp.VectorConverter) }
+
+    var firstTime by remember {
+        mutableStateOf(true)
+    }
+
+    LaunchedEffect(isBig) {
+        if (firstTime) {
+            firstTime = false
+
+            return@LaunchedEffect
+        }
+
+        anim.snapTo(if(isBig) {196.dp} else {0.dp})
+        anim.animateTo(size)
+    }
+
+    Box(
+        modifier = Modifier
+            .background(Color.Cyan)
+            .clickable(onClick = {isBig = !isBig})
+            .size(anim.value)
+    )
+}
+
+@Composable
+fun AnimTest04() {
+    val anim = remember { Animatable(0.dp, Dp.VectorConverter) }
+
+    LaunchedEffect(Unit) {
+        anim.animateTo(800.dp, tween(4000))
+    }
+
+//    LaunchedEffect(Unit) {
+//        delay(2000.milliseconds)
+//        anim.animateTo(100.dp)
+//    }
+
+    Box(
+        modifier = Modifier
+            .padding(0.dp, anim.value, 0.dp, 0.dp)
+            .background(Color.Cyan)
+            .size(48.dp)
+    )
+}
