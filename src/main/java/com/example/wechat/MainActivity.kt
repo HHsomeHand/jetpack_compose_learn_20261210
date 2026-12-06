@@ -17,14 +17,19 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
+import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -43,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -53,6 +59,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.wechat.ui.LoveTextFieldV1
 import com.example.wechat.ui.theme.WeChatTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,20 +74,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
             WeChatTheme {
                 Scaffold(
-                    modifier = Modifier.fillMaxSize().nestedScroll(
-                        scrollBehavior.nestedScrollConnection
-                        ),
-                    topBar = {
-                        LargeTopAppBar(title = {
-                            Text("hello world")
-                        }, scrollBehavior = scrollBehavior)
-                    }
+                    modifier = Modifier.fillMaxSize()
                     ) { innerPadding ->
-
                     Box(
                         modifier = Modifier
                             .padding(innerPadding)
@@ -95,7 +92,51 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainPage() {
-    AppBarTest()
+    var text by remember { mutableStateOf("") }
+
+    Column {
+        LoveTextFieldV1(
+            text,
+            onTextChange = { newText ->
+                text = newText
+            }
+        )
+
+        LoveTextFieldV1(
+            text,
+            onTextChange = { newText ->
+                text = newText
+            }
+        )
+
+        LoveTextFieldV1(
+            text,
+            onTextChange = { newText ->
+                text = newText
+            }
+        )
+    }
+}
+
+
+@Composable
+fun ScrollList() {
+    var offsetY by remember { mutableStateOf(0f) }
+
+    Column(
+        modifier = Modifier
+            .offset { IntOffset(0, offsetY.roundToInt()) }
+            .draggable(
+                state = rememberDraggableState {
+                    offsetY += it
+                },
+                orientation = Orientation.Vertical
+            )
+    ) {
+        for (i in 1 .. 100) {
+            Text("item $i")
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
