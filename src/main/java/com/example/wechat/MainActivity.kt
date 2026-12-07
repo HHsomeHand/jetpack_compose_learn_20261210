@@ -34,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -97,7 +98,20 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainPage() {
-    BorderClip()
+
+}
+
+@Composable
+fun IconButtonSample() {
+    IconButton(
+        onClick = {}
+    ) {
+        Column {
+            BorderClip()
+
+            Text("another")
+        }
+    }
 }
 
 @Composable
