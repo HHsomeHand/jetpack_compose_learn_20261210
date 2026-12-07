@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -37,6 +38,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -81,14 +84,26 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             WeChatTheme {
+                val hostState = remember { SnackbarHostState() }
+                val coroutineScope = rememberCoroutineScope()
+
+                val showSnackbar = showSnackbar@{ message: String ->
+                    coroutineScope.launch {
+                        hostState.showSnackbar(message)
+                    }
+
+                    return@showSnackbar
+                }
+
                 Scaffold(
-                    modifier = Modifier.fillMaxSize()
+                    snackbarHost = { SnackbarHost(hostState = hostState) },
+                    modifier = Modifier.fillMaxSize(),
                     ) { innerPadding ->
                     Box(
                         modifier = Modifier
                             .padding(innerPadding)
                     ) {
-                        MainPage()
+                        MainPage(showSnackbar)
                     }
                 }
             }
@@ -97,8 +112,21 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainPage() {
-    ScreenLoveTextField()
+fun MainPage(showSnackbar: (String) -> Unit) {
+    Column {
+        Button(onClick = {showSnackbar("hello world")}) {
+            Text("click me")
+        }
+
+        ButtonPaddingTest()
+    }
+}
+
+@Composable
+fun ButtonPaddingTest() {
+    Button(onClick = {}, modifier = Modifier.padding(20.dp).fillMaxWidth()) {
+        Text("hello world")
+    }
 }
 
 @Composable
