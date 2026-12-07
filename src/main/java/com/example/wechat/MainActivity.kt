@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainPage() {
-
+    ScreenLoveTextField()
 }
 
 @Composable
