@@ -46,6 +46,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -114,10 +115,46 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainPage(showSnackbar: (String) -> Unit) {
-    MutableDemo()
+    Test()
 }
 
-class MutableData(var data: String)
+
+@Composable
+fun Test() {
+    val state = remember { mutableStateOf("1") }
+
+    Column {
+        Button(onClick = {
+            state.value += "1"
+        }) {
+            Text("click me")
+        }
+
+        TestSub(state)
+    }
+}
+
+@Composable
+fun TestSub(s: MutableState<String>) {
+    Text(s.value)
+}
+
+// class MutableData(var data: String)
+
+@Stable
+class MutableData(var data: String) {
+    override fun equals(other: Any?): Boolean {
+        if (javaClass != other?.javaClass) return false
+
+        other as MutableData
+
+        return data == other.data
+    }
+
+    override fun hashCode(): Int {
+        return data.hashCode()
+    }
+}
 
 @Composable
 fun MutableDemo() {
