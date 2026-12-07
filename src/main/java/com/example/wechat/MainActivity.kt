@@ -1,6 +1,7 @@
 package com.example.wechat
 
 import android.R
+import android.R.attr.data
 import android.os.Bundle
 import android.util.Log.v
 import androidx.activity.ComponentActivity
@@ -113,13 +114,27 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainPage(showSnackbar: (String) -> Unit) {
-    Column {
-        Button(onClick = {showSnackbar("hello world")}) {
-            Text("click me")
-        }
+    MutableDemo()
+}
 
-        ButtonPaddingTest()
+class MutableData(var data: String)
+
+@Composable
+fun MutableDemo() {
+    val mutable = remember { MutableData("Hello") }
+    var state by remember { mutableStateOf(false) }
+    if (state) {
+        mutable.data = "World"
     }
+    //WrapperText 显示会随着 state 的变化而变化
+    Button(onClick = { state = true }) {
+        WrapperText(mutable)
+    }
+}
+
+@Composable
+fun WrapperText(data: MutableData) {
+    Text(data.data)
 }
 
 @Composable
