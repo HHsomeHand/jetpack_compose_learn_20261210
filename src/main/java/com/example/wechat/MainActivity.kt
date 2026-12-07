@@ -72,6 +72,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.wechat.ui.LoveTextFieldV1
 import com.example.wechat.ui.theme.WeChatTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -97,6 +99,12 @@ class MainActivity : ComponentActivity() {
                     return@showSnackbar
                 }
 
+                val hideSnackbar = hideSnackbar@{
+                    hostState.currentSnackbarData?.dismiss()
+
+                    return@hideSnackbar
+                }
+
                 Scaffold(
                     snackbarHost = { SnackbarHost(hostState = hostState) },
                     modifier = Modifier.fillMaxSize(),
@@ -105,7 +113,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .padding(innerPadding)
                     ) {
-                        MainPage(showSnackbar)
+                        MainPage(showSnackbar, hideSnackbar)
                     }
                 }
             }
@@ -114,8 +122,34 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainPage(showSnackbar: (String) -> Unit) {
-    Test()
+fun MainPage(
+    showSnackbar: (String) -> Unit,
+    hideSnackbar: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+
+    var cnt by remember { mutableStateOf(1) }
+
+    var job by remember { mutableStateOf<Job?>(null) }
+
+    Button(
+        onClick = {
+            cnt++
+
+            // cancel job 只能把还没显示的消息，从消息队列撤下来，如果显示了，就没办法了
+            // 要用 hideSnackbar
+            job?.cancel()
+
+            hideSnackbar()
+
+            // 在按钮单击事件中创建一个新的协程作用域，用于显示 snackBar
+            job = scope.launch {
+                showSnackbar("Something happened! $cnt")
+            }
+        }
+    ) {
+        Text("Press me")
+    }
 }
 
 
