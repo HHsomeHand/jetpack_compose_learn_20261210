@@ -138,7 +138,7 @@ fun MainPage(
 
             // cancel job 只能把还没显示的消息，从消息队列撤下来，如果显示了，就没办法了
             // 要用 hideSnackbar
-            job?.cancel()
+            // job?.cancel()
 
             hideSnackbar()
 
