@@ -7,11 +7,15 @@ import android.util.Log.v
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,9 +23,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,7 +142,68 @@ fun MainPage(
     showSnackbar: (String) -> Unit,
     hideSnackbar: () -> Unit
 ) {
-    ClickToProcess()
+    PageSwitchTest()
+}
+
+@Composable
+fun PageSwitchTest() {
+    var flag by remember { mutableStateOf(false) }
+
+    AnimatedContent(
+        targetState = flag,
+        transitionSpec = {
+            if (targetState) {
+                // false -> true：新页从右进，旧页向左出
+                slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
+            } else {
+                // true -> false：新页从左进，旧页向右出
+                slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
+            }
+        }
+    ) { curFlag ->
+        if (curFlag) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xF1E7171))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {flag = !flag},
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("1")
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF3BDDCE))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {flag = !flag},
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("2")
+            }
+        }
+    }
+}
+
+@Composable
+fun AnimatedContentTest() {
+    Row {
+        var cnt by remember { mutableStateOf(0) }
+
+        Button(onClick = { cnt++ }) {
+            Text("Add")
+        }
+
+        AnimatedContent(targetState = cnt) { cnt ->
+            Text("Count: $cnt")
+        }
+    }
 }
 
 @Composable
