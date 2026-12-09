@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.wechat.ui.LoveTextFieldV1
+import com.example.wechat.ui.MyP166Test
 import com.example.wechat.ui.P166Test
 import com.example.wechat.ui.theme.WeChatTheme
 import kotlinx.coroutines.Job
@@ -127,7 +128,7 @@ fun MainPage(
     showSnackbar: (String) -> Unit,
     hideSnackbar: () -> Unit
 ) {
-    ScreenLoveTextField()
+    MyP166Test()
 }
 
 
