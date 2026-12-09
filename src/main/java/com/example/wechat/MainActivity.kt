@@ -10,7 +10,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,7 +63,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.draw
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -79,7 +85,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.text.Typography.degree
 import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
@@ -128,9 +136,87 @@ fun MainPage(
     showSnackbar: (String) -> Unit,
     hideSnackbar: () -> Unit
 ) {
-    MyP166Test()
+    ClickToProcess()
 }
 
+@Composable
+fun ClickToProcess() {
+    var percent by remember { mutableStateOf(0.1f) }
+    val percentAnim = animateFloatAsState(percent)
+
+    Box(
+        modifier = Modifier.size(400.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        MyDrawCircle(percentAnim.value)
+
+        Button(onClick = {
+            percent += 0.1f
+        }) {
+            Text("click me")
+        }
+    }
+}
+
+@Composable
+fun MyDrawCircle(percent: Float) {
+    val degree = percent * 360
+
+    Canvas(modifier = Modifier
+        .fillMaxSize()
+        .padding(30.dp)
+    ) {
+        val minSide = min(size.width, size.height)
+
+        val topLeft = Offset(
+            x = (size.width - minSide) / 2,
+            y = (size.height - minSide) / 2,
+        )
+
+        val size = Size(minSide, minSide)
+
+        drawArc(
+            color = Color(0xF1E7171), // 总进度圆环的背景色
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = size,
+            style = Stroke(width = 20.dp.toPx())
+        )
+
+        drawArc(
+            color = Color(0xFF3BDDCE), // 总进度圆环的背景色
+            startAngle = -90f,
+            sweepAngle = degree,
+            useCenter = false,
+            topLeft = topLeft,
+            size = size,
+            style = Stroke(width = 20.dp.toPx(), cap = StrokeCap.Round)
+        )
+    }
+}
+
+@Composable
+fun DrawCircle() {
+    Canvas(modifier = Modifier
+        .size(375.dp)
+        // .padding(30.dp)
+    ) {
+        drawCircle(
+            color = Color(0xF1E7171), // 总进度圆环的背景色
+            center = Offset(drawContext.size.width / 2f, drawContext.size.height / 2f),
+            style = Stroke(width = 20.dp.toPx())
+        )
+        drawArc(
+            color = Color(0xFF3BDDCE), // 加载进度圆弧的颜色
+            startAngle = -90f,
+            sweepAngle = 162f,
+            useCenter = true,
+            // style = Stroke(width = 20.dp.toPx(), cap = StrokeCap.Round)
+        )
+    }
+}
 
 @Composable
 fun Test() {
