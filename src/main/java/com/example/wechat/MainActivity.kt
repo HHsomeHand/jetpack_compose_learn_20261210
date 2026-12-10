@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
@@ -24,6 +25,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +48,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
@@ -96,6 +100,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.text.Typography.degree
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -143,7 +151,69 @@ fun MainPage(
     showSnackbar: (String) -> Unit,
     hideSnackbar: () -> Unit
 ) {
-    AnimateContentSizeTest()
+    TransformerDemo()
+}
+
+@Composable
+fun TransformerDemo() {
+    var boxSize = 100.dp
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    var rotationAngle by remember { mutableStateOf(0f) }
+    var scale by remember { mutableStateOf(1f) }
+    var transformableState = rememberTransformableState {
+            zoomChange: Float, panChange: Offset, rotationChange: Float ->
+        scale *= zoomChange
+        offset += panChange
+        rotationAngle += rotationChange
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(boxSize)
+                .offset {
+                    IntOffset(offset.x.roundToInt(), offset.y.roundToInt())
+                }
+                .rotate(rotationAngle) // 需要注意 offset 与 rotate 调用先后顺序
+                .scale(scale)
+                .background(Color.Green)
+                .transformable(
+                    state = transformableState,
+                    lockRotationOnZoomPan = false
+                )
+        )
+    }
+}
+
+@Composable
+fun Favorite() {
+    var isBig by remember { mutableStateOf(false) }
+    var isFavorite by remember { mutableStateOf(false) }
+
+    val buttonSize by animateDpAsState(
+        targetValue = if (isBig) 32.dp else 24.dp
+    )
+
+    val buttonColor by animateColorAsState(
+        targetValue = if (isFavorite) Color.Red else Color.Gray
+    )
+
+    if (buttonSize == 32.dp) {
+        isBig = false
+    }
+
+    IconButton(
+        onClick = {
+            isFavorite = !isFavorite
+            isBig = true
+        },
+    ) {
+        Icon(
+            Icons.Rounded.Favorite,
+            contentDescription = null,
+            tint = buttonColor,
+            modifier = Modifier.size(buttonSize),
+        )
+    }
 }
 
 @Composable
